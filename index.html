@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thyroid Love Battle: Move On Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #0a0a1a;
+            color: #fff;
+            font-family: 'Orbitron', monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .game-container {
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 10px 10px 0 0;
+            border: 2px solid #333;
+            border-bottom: none;
+        }
+        
+        .game-title {
+            font-size: 24px;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(131, 56, 236, 0.5);
+        }
+        
+        .game-stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .heart {
+            color: #ff006e;
+            font-size: 20px;
+        }
+        
+        .level {
+            color: #3a86ff;
+            font-weight: bold;
+        }
+        
+        .score {
+            color: #06ffa5;
+            font-weight: bold;
+        }
+        
+        #gameCanvas {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a3a 100%);
+            border: 2px solid #333;
+            border-radius: 0 0 10px 10px;
+            display: block;
+        }
+        
+        .game-over, .level-complete {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(20, 20, 40, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #ff006e;
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.5);
+            display: none;
+            z-index: 10;
+        }
+        
+        .level-complete {
+            border-color: #06ffa5;
+            box-shadow: 0 0 20px rgba(6, 255, 165, 0.5);
+        }
+        
+        .game-over h2, .level-complete h2 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+        
+        .game-over h2 {
+            color: #ff006e;
+        }
+        
+        .level-complete h2 {
+            color: #06ffa5;
+        }
+        
+        .game-over p, .level-complete p {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-family: 'Orbitron', monospace;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(131, 56, 236, 0.7);
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 20, 40, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            width: 80%;
+            border: 1px solid #333;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #3a86ff;
+        }
+        
+        .instructions p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .red-glow {
+            color: #ff006e;
+            text-shadow: 0 0 10px #ff006e;
+        }
+        
+        .green-glow {
+            color: #06ffa5;
+            text-shadow: 0 0 10px #06ffa5;
+        }
+        
+        .blue-glow {
+            color: #3a86ff;
+            text-shadow: 0 0 10px #3a86ff;
+        }
+        
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 26, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            border-radius: 10px;
+        }
+        
+        .start-screen h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff, #06ffa5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(131, 56, 236, 0.5);
+        }
+        
+        .start-screen p {
+            margin: 10px 0;
+            font-size: 18px;
+            max-width: 600px;
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        .start-button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 20px;
+        }
+        
+        .ai-voice {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(20, 20, 40, 0.8);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #3a86ff;
+            border: 1px solid #333;
+            max-width: 200px;
+            text-align: right;
+        }
+        
+        .life-up {
+            position: absolute;
+            font-size: 24px;
+            font-weight: bold;
+            color: #06ffa5;
+            text-shadow: 0 0 10px #06ffa5;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="game-title">Thyroid Love Battle</div>
+            <div class="game-stats">
+                <div class="stat">
+                    <span class="heart">❤️</span>
+                    <span id="lives">3</span>
+                </div>
+                <div class="stat">
+                    <span class="level">Level:</span>
+                    <span id="level">1</span>
+                </div>
+                <div class="stat">
+                    <span class="score">Score:</span>
+                    <span id="score">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <canvas id="gameCanvas"></canvas>
+        
+        <div class="start-screen" id="startScreen">
+            <h1>Thyroid Love Battle: Move On</h1>
+            <p class="red-glow">Watch out! <strong>Red Neon Ex Thyroids</strong> will shoot at you like they're destroying your thyroid!</p>
+            <p class="green-glow">Catch the <strong>Green Neon Third Party Thyroids</strong> - they give you +1 life and represent Levothyroxine that heals you!</p>
+            <p class="blue-glow">Avoid the <strong>Ex Third Emojis</strong> - they will drain your life force!</p>
+            <p>Complete all 100 levels to fully move on from your ex and heal your thyroid!</p>
+            <button class="start-button" id="startButton">Start Game</button>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2>Game Over!</h2>
+            <p>Your thyroid couldn't move on from the ex!</p>
+            <p>Final Score: <span id="finalScore">0</span></p>
+            <p>Level Reached: <span id="finalLevel">1</span></p>
+            <button id="restartButton">Try Again</button>
+        </div>
+        
+        <div class="level-complete" id="levelComplete">
+            <h2>Level Complete!</h2>
+            <p>You're one step closer to moving on!</p>
+            <p>Score: <span id="levelScore">0</span></p>
+            <button id="nextLevelButton">Next Level</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to Play:</h3>
+            <p><span class="red-glow">← →</span> Move | <span class="green-glow">SPACE</span> Shoot | <span class="blue-glow">↑ ↓</span> Move Up/Down</p>
+            <p><span class="green-glow">Green Thyroids = +1 Life</span> | <span class="red-glow">Red Thyroids Shoot Back!</span></p>
+        </div>
+        
+        <div class="ai-voice" id="aiVoice">
+            AI Voice: Welcome to Thyroid Love Battle!
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas size
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Game state
+        let gameRunning = false;
+        let level = 1;
+        let score = 0;
+        let lives = 3;
+        let player = {
+            x: canvas.width / 2,
+            y: canvas.height - 80,
+            width: 60,
+            height: 60,
+            speed: 5,
+            color: '#3a86ff'
+        };
+        
+        let bullets = [];
+        let enemyBullets = [];
+        let enemies = [];
+        let collectibles = [];
+        let emojis = [];
+        let particles = [];
+        
+        // Controls
+        const keys = {};
+        
+        // Audio context for sound effects
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Sound effects
+        function playSound(frequency, duration, type = 'sine') {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            gainNode.gain.value = 0.2;
+            
+            oscillator.start();
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        // Voice messages
+        function speak(message) {
+            const aiVoiceElement = document.getElementById('aiVoice');
+            aiVoiceElement.textContent = `AI Voice: ${message}`;
+            
+            // Create a speech synthesis utterance
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(message);
+                utterance.rate = 1.2;
+                utterance.pitch = 1.2;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            
+            // Shoot with spacebar
+            if (e.key === ' ' && gameRunning) {
+                shoot();
+                playSound(440, 0.1);
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+        
+        document.getElementById('startButton').addEventListener('click', startGame);
+        document.getElementById('restartButton').addEventListener('click', restartGame);
+        document.getElementById('nextLevelButton').addEventListener('click', nextLevel);
+        
+        // Game functions
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            gameRunning = true;
+            resetLevel();
+            speak("Level 1. Time to move on from your ex!");
+            gameLoop();
+        }
+        
+        function restartGame() {
+            document.getElementById('gameOver').style.display = 'none';
+            level = 1;
+            score = 0;
+            lives = 3;
+            updateUI();
+            resetLevel();
+            gameRunning = true;
+            speak("Starting over. Don't give up!");
+            gameLoop();
+        }
+        
+        function nextLevel() {
+            document.getElementById('levelComplete').style.display = 'none';
+            level++;
+            updateUI();
+            resetLevel();
+            gameRunning = true;
+            speak(`Level ${level}. Keep moving forward!`);
+            gameLoop();
+        }
+        
+        function resetLevel() {
+            player.x = canvas.width / 2;
+            player.y = canvas.height - 80;
+            bullets = [];
+            enemyBullets = [];
+            enemies = [];
+            collectibles = [];
+            emojis = [];
+            particles = [];
+            
+            // Spawn initial enemies based on level
+            const enemyCount = 3 + level * 2;
+            for (let i = 0; i < enemyCount; i++) {
+                spawnEnemy();
+            }
+            
+            // Spawn initial collectibles
+            const collectibleCount = 2 + Math.floor(level / 2);
+            for (let i = 0; i < collectibleCount; i++) {
+                spawnCollectible();
+            }
+            
+            // Spawn emojis based on level
+            const emojiCount = Math.min(level, 10);
+            for (let i = 0; i < emojiCount; i++) {
+                spawnEmoji();
+            }
+        }
+        
+        function spawnEnemy() {
+            enemies.push({
+                x: Math.random() * (canvas.width - 50),
+                y: Math.random() * (canvas.height / 2),
+                width: 50,
+                height: 50,
+                speed: 1 + level * 0.2,
+                color: '#ff006e',
+                glow: 15,
+                direction: Math.random() > 0.5 ? 1 : -1,
+                shootCooldown: 0,
+                shootRate: 100 + Math.random() * 100 - level * 2 // Shoot faster as levels increase
+            });
+        }
+        
+        function spawnCollectible() {
+            collectibles.push({
+                x: Math.random() * (canvas.width - 40),
+                y: -40,
+                width: 40,
+                height: 40,
+                speed: 1 + level * 0.1,
+                color: '#06ffa5',
+                glow: 15,
+                caught: false
+            });
+        }
+        
+        function spawnEmoji() {
+            emojis.push({
+                x: Math.random() * (canvas.width - 30),
+                y: -30,
+                width: 30,
+                height: 30,
+                speed: 1.5 + level * 0.15,
+                emoji: ['💔', '😭', '😡', '👿'][Math.floor(Math.random() * 4)]
+            });
+        }
+        
+        function shoot() {
+            bullets.push({
+                x: player.x + player.width / 2 - 5,
+                y: player.y,
+                width: 10,
+                height: 20,
+                speed: 10,
+                color: '#3a86ff'
+            });
+        }
+        
+        function enemyShoot(enemy) {
+            // Calculate direction towards player
+            const dx = (player.x + player.width/2) - (enemy.x + enemy.width/2);
+            const dy = (player.y + player.height/2) - (enemy.y + enemy.height/2);
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            // Normalize and set speed
+            const speed = 4 + level * 0.1;
+            const vx = (dx / distance) * speed;
+            const vy = (dy / distance) * speed;
+            
+            enemyBullets.push({
+                x: enemy.x + enemy.width/2,
+                y: enemy.y + enemy.height,
+                width: 8,
+                height: 8,
+                vx: vx,
+                vy: vy,
+                color: '#ff006e'
+            });
+            
+            playSound(220, 0.1, 'square');
+        }
+        
+        function createParticles(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    size: Math.random() * 5 + 2,
+                    speedX: (Math.random() - 0.5) * 6,
+                    speedY: (Math.random() - 0.5) * 6,
+                    color: color,
+                    life: 30
+                });
+            }
+        }
+        
+        function showLifeUp(x, y) {
+            const lifeUpElement = document.createElement('div');
+            lifeUpElement.className = 'life-up';
+            lifeUpElement.textContent = '+1 LIFE';
+            lifeUpElement.style.left = `${x}px`;
+            lifeUpElement.style.top = `${y}px`;
+            document.querySelector('.game-container').appendChild(lifeUpElement);
+            
+            setTimeout(() => {
+                lifeUpElement.remove();
+            }, 1000);
+        }
+        
+        function updatePlayer() {
+            // Move player
+            if (keys['ArrowLeft'] && player.x > 0) {
+                player.x -= player.speed;
+            }
+            if (keys['ArrowRight'] && player.x < canvas.width - player.width) {
+                player.x += player.speed;
+            }
+            if (keys['ArrowUp'] && player.y > canvas.height / 2) {
+                player.y -= player.speed;
+            }
+            if (keys['ArrowDown'] && player.y < canvas.height - player.height) {
+                player.y += player.speed;
+            }
+        }
+        
+        function updateBullets() {
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                bullets[i].y -= bullets[i].speed;
+                
+                // Remove bullets that go off screen
+                if (bullets[i].y < 0) {
+                    bullets.splice(i, 1);
+                }
+            }
+        }
+        
+        function updateEnemyBullets() {
+            for (let i = enemyBullets.length - 1; i >= 0; i--) {
+                const bullet = enemyBullets[i];
+                bullet.x += bullet.vx;
+                bullet.y += bullet.vy;
+                
+                // Check collision with player
+                if (
+                    player.x < bullet.x + bullet.width &&
+                    player.x + player.width > bullet.x &&
+                    player.y < bullet.y + bullet.height &&
+                    player.y + player.height > bullet.y
+                ) {
+                    // Hit player!
+                    createParticles(bullet.x, bullet.y, '#ff006e');
+                    enemyBullets.splice(i, 1);
+                    lives--;
+                    updateUI();
+                    playSound(110, 0.5, 'sawtooth');
+                    
+                    if (lives <= 0) {
+                        gameOver();
+                    } else {
+                        speak("Your ex is hurting you! Dodge their attacks!");
+                    }
+                }
+                // Remove if off screen
+                else if (
+                    bullet.x < 0 || 
+                    bullet.x > canvas.width || 
+                    bullet.y < 0 || 
+                    bullet.y > canvas.height
+                ) {
+                    enemyBullets.splice(i, 1);
+                }
+            }
+        }
+        
+        function updateEnemies() {
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const enemy = enemies[i];
+                
+                // Move enemy
+                enemy.x += enemy.speed * enemy.direction;
+                
+                // Bounce off walls
+                if (enemy.x <= 0 || enemy.x >= canvas.width - enemy.width) {
+                    enemy.direction *= -1;
+                }
+                
+                // Handle shooting
+                enemy.shootCooldown--;
+                if (enemy.shootCooldown <= 0) {
+                    enemyShoot(enemy);
+                    enemy.shootCooldown = enemy.shootRate;
+                }
+                
+                // Check collision with bullets
+                for (let j = bullets.length - 1; j >= 0; j--) {
+                    if (
+                        bullets[j].x < enemy.x + enemy.width &&
+                        bullets[j].x + bullets[j].width > enemy.x &&
+                        bullets[j].y < enemy.y + enemy.height &&
+                        bullets[j].y + bullets[j].height > enemy.y
+                    ) {
+                        // Hit!
+                        createParticles(enemy.x + enemy.width/2, enemy.y + enemy.height/2, enemy.color);
+                        enemies.splice(i, 1);
+                        bullets.splice(j, 1);
+                        score += 10;
+                        updateUI();
+                        playSound(220, 0.2, 'square');
+                        
+                        // Chance to spawn a new enemy
+                        if (Math.random() > 0.7) {
+                            spawnEnemy();
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        
+        function updateCollectibles() {
+            for (let i = collectibles.length - 1; i >= 0; i--) {
+                collectibles[i].y += collectibles[i].speed;
+                
+                // Check if caught by player
+                if (
+                    player.x < collectibles[i].x + collectibles[i].width &&
+                    player.x + player.width > collectibles[i].x &&
+                    player.y < collectibles[i].y + collectibles[i].height &&
+                    player.y + player.height > collectibles[i].y
+                ) {
+                    // Caught!
+                    createParticles(collectibles[i].x + collectibles[i].width/2, collectibles[i].y + collectibles[i].height/2, collectibles[i].color, 15);
+                    
+                    // Show +1 LIFE text
+                    showLifeUp(
+                        collectibles[i].x + collectibles[i].width/2 + canvas.offsetLeft,
+                        collectibles[i].y + collectibles[i].height/2 + canvas.offsetTop
+                    );
+                    
+                    collectibles.splice(i, 1);
+                    lives++; // INCREASE LIFE BY 1
+                    score += 5;
+                    updateUI();
+                    playSound(523.25, 0.2, 'sine'); // C5 note
+                    
+                    speak("Levothyroxine collected! +1 life!");
+                    
+                    // Chance to spawn a new collectible
+                    if (Math.random() > 0.5) {
+                        spawnCollectible();
+                    }
+                }
+                // Remove if off screen
+                else if (collectibles[i].y > canvas.height) {
+                    collectibles.splice(i, 1);
+                }
+            }
+        }
+        
+        function updateEmojis() {
+            for (let i = emojis.length - 1; i >= 0; i--) {
+                emojis[i].y += emojis[i].speed;
+                
+                // Check collision with player
+                if (
+                    player.x < emojis[i].x + emojis[i].width &&
+                    player.x + player.width > emojis[i].x &&
+                    player.y < emojis[i].y + emojis[i].height &&
+                    player.y + player.height > emojis[i].y
+                ) {
+                    // Hit!
+                    createParticles(emojis[i].x + emojis[i].width/2, emojis[i].y + emojis[i].height/2, '#ff5555');
+                    emojis.splice(i, 1);
+                    lives--;
+                    updateUI();
+                    playSound(110, 0.5, 'sawtooth');
+                    
+                    if (lives <= 0) {
+                        gameOver();
+                    } else {
+                        speak("Ouch! Don't let your ex hurt you anymore!");
+                    }
+                }
+                // Remove if off screen
+                else if (emojis[i].y > canvas.height) {
+                    emojis.splice(i, 1);
+                }
+            }
+        }
+        
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].x += particles[i].speedX;
+                particles[i].y += particles[i].speedY;
+                particles[i].life--;
+                
+                if (particles[i].life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+        
+        function checkLevelComplete() {
+            if (enemies.length === 0 && collectibles.length === 0 && emojis.length === 0) {
+                gameRunning = false;
+                document.getElementById('levelScore').textContent = score;
+                document.getElementById('levelComplete').style.display = 'block';
+                
+                if (level === 100) {
+                    speak("Congratulations! You've completed all 100 levels and fully moved on from your ex!");
+                } else {
+                    speak(`Level ${level} complete! You're healing!`);
+                }
+            }
+        }
+        
+        function gameOver() {
+            gameRunning = false;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalLevel').textContent = level;
+            document.getElementById('gameOver').style.display = 'block';
+            speak("Game over! Your thyroid couldn't move on from the ex. Try again!");
+        }
+        
+        function updateUI() {
+            document.getElementById('lives').textContent = lives;
+            document.getElementById('level').textContent = level;
+            document.getElementById('score').textContent = score;
+        }
+        
+        function drawPlayer() {
+            // Draw glow
+            ctx.shadowColor = player.color;
+            ctx.shadowBlur = 15;
+            
+            // Draw player as a thyroid shape
+            ctx.fillStyle = player.color;
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2, player.y + player.height/2, player.width/2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw eyes
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/3, player.y + player.height/3, 5, 0, Math.PI * 2);
+            ctx.arc(player.x + player.width*2/3, player.y + player.height/3, 5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw mouth
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2, player.y + player.height/2, 10, 0.2 * Math.PI, 0.8 * Math.PI);
+            ctx.stroke();
+            
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawBullets() {
+            // Player bullets
+            ctx.fillStyle = '#3a86ff';
+            ctx.shadowColor = '#3a86ff';
+            ctx.shadowBlur = 10;
+            
+            bullets.forEach(bullet => {
+                ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+            });
+            
+            // Enemy bullets
+            ctx.fillStyle = '#ff006e';
+            ctx.shadowColor = '#ff006e';
+            ctx.shadowBlur = 10;
+            
+            enemyBullets.forEach(bullet => {
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bullet.width/2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawEnemies() {
+            enemies.forEach(enemy => {
+                // Draw glow
+                ctx.shadowColor = enemy.color;
+                ctx.shadowBlur = enemy.glow;
+                
+                // Draw enemy as an ex-thyroid
+                ctx.fillStyle = enemy.color;
+                ctx.beginPath();
+                ctx.arc(enemy.x + enemy.width/2, enemy.y + enemy.height/2, enemy.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw angry face
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(enemy.x + enemy.width/3, enemy.y + enemy.height/3, 4, 0, Math.PI * 2);
+                ctx.arc(enemy.x + enemy.width*2/3, enemy.y + enemy.height/3, 4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw angry eyebrows
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(enemy.x + enemy.width/4, enemy.y + enemy.height/4);
+                ctx.lineTo(enemy.x + enemy.width/2.5, enemy.y + enemy.height/5);
+                ctx.moveTo(enemy.x + enemy.width*3/4, enemy.y + enemy.height/4);
+                ctx.lineTo(enemy.x + enemy.width*2.5/4, enemy.y + enemy.height/5);
+                ctx.stroke();
+                
+                // Draw angry mouth
+                ctx.beginPath();
+                ctx.arc(enemy.x + enemy.width/2, enemy.y + enemy.height*2/3, 8, 1.2 * Math.PI, 1.8 * Math.PI);
+                ctx.stroke();
+                
+                ctx.shadowBlur = 0;
+            });
+        }
+        
+        function drawCollectibles() {
+            collectibles.forEach(collectible => {
+                // Draw glow
+                ctx.shadowColor = collectible.color;
+                ctx.shadowBlur = collectible.glow;
+                
+                // Draw collectible as a third-party thyroid
+                ctx.fillStyle = collectible.color;
+                ctx.beginPath();
+                ctx.arc(collectible.x + collectible.width/2, collectible.y + collectible.height/2, collectible.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw happy face
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(collectible.x + collectible.width/3, collectible.y + collectible.height/3, 3, 0, Math.PI * 2);
+                ctx.arc(collectible.x + collectible.width*2/3, collectible.y + collectible.height/3, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw smile
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(collectible.x + collectible.width/2, collectible.y + collectible.height/2, 8, 0.2 * Math.PI, 0.8 * Math.PI);
+                ctx.stroke();
+                
+                // Draw plus sign for medication
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(collectible.x + collectible.width/2, collectible.y + collectible.height*3/4);
+                ctx.lineTo(collectible.x + collectible.width/2, collectible.y + collectible.height*7/8);
+                ctx.moveTo(collectible.x + collectible.width*2/5, collectible.y + collectible.height*13/16);
+                ctx.lineTo(collectible.x + collectible.width*3/5, collectible.y + collectible.height*13/16);
+                ctx.stroke();
+                
+                ctx.shadowBlur = 0;
+            });
+        }
+        
+        function drawEmojis() {
+            ctx.font = '24px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            emojis.forEach(emoji => {
+                ctx.fillText(emoji.emoji, emoji.x + emoji.width/2, emoji.y + emoji.height/2);
+            });
+        }
+        
+        function drawParticles() {
+            particles.forEach(particle => {
+                ctx.fillStyle = particle.color;
+                ctx.globalAlpha = particle.life / 30;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+        }
+        
+        function drawBackground() {
+            // Create gradient background
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0a0a1a');
+            gradient.addColorStop(1, '#1a1a3a');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw stars
+            ctx.fillStyle = '#fff';
+            for (let i = 0; i < 50; i++) {
+                const x = (i * 37) % canvas.width;
+                const y = (i * 19) % canvas.height;
+                const size = Math.random() * 2;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function render() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background
+            drawBackground();
+            
+            // Draw game objects
+            drawPlayer();
+            drawBullets();
+            drawEnemies();
+            drawCollectibles();
+            drawEmojis();
+            drawParticles();
+        }
+        
+        function gameLoop() {
+            if (!gameRunning) return;
+            
+            // Update game state
+            updatePlayer();
+            updateBullets();
+            updateEnemyBullets();
+            updateEnemies();
+            updateCollectibles();
+            updateEmojis();
+            updateParticles();
+            
+            // Check win condition
+            checkLevelComplete();
+            
+            // Render everything
+            render();
+            
+            // Continue game loop
+            requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>
